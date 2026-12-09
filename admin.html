@@ -51,20 +51,30 @@
 
         .payment-item,
         .student-item {
-            border: 1px solid #ddd;
-            border-radius: 9px;
-            padding: 15px;
-            margin-bottom: 15px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            margin-bottom: 18px;
+            border-radius: 12px;
         }
 
-        .payment-item img {
-            width: 100%;
-            max-width: 250px;
-            max-height: 250px;
-            object-fit: contain;
+        .receipt-image {
             display: block;
+            width: 100%;
+            max-width: 300px;
+            max-height: 350px;
+            object-fit: contain;
             margin: 12px 0;
-            border-radius: 8px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            cursor: zoom-in;
+        }
+
+        .payment-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
         }
 
         .admin-btn {
@@ -85,38 +95,41 @@
             color: white;
         }
 
+        .admin-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .status {
             font-weight: bold;
         }
 
-        .pending {
+        .status.pending {
             color: #d97706;
         }
 
-        .approved {
+        .status.approved {
             color: #16a34a;
         }
 
-        .rejected {
+        .status.rejected {
             color: #dc2626;
         }
 
-        .table-wrap {
-            overflow-x: auto;
+        #uploadStatus {
+            margin-top: 15px;
+            font-weight: 600;
         }
 
-        table {
+        #grade,
+        #subject,
+        #csvFile {
             width: 100%;
-            border-collapse: collapse;
+            padding: 12px;
+            margin-top: 8px;
         }
 
-        th, td {
-            padding: 11px;
-            border-bottom: 1px solid #ddd;
-            text-align: left;
-        }
-
-        @media(max-width: 768px) {
+        @media (max-width: 768px) {
             .admin-grid {
                 grid-template-columns: 1fr;
             }
@@ -124,49 +137,6 @@
             .stats-grid {
                 grid-template-columns: 1fr;
             }
-
-
-.payment-item,
-.student-item {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    padding: 18px;
-    margin-bottom: 18px;
-    border-radius: 12px;
-}
-
-.receipt-image {
-    display: block;
-    width: 100%;
-    max-width: 300px;
-    max-height: 350px;
-    object-fit: contain;
-    margin: 12px 0;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    cursor: zoom-in;
-}
-
-.payment-actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 15px;
-}
-
-.status.pending {
-    color: #d97706;
-}
-
-.status.approved {
-    color: #16a34a;
-}
-
-.status.rejected {
-    color: #dc2626;
-}
-
-
         }
     </style>
 </head>
@@ -174,22 +144,32 @@
 <body>
 
     <header class="top">
-        <a href="index.html" class="brand">📘 LOOMII TECH · Admin</a>
+
+        <a href="index.html" class="brand">
+            📘 LOOMII TECH · Admin
+        </a>
 
         <nav>
             <span id="profileWidget"></span>
-            <button onclick="logout()" class="admin-btn reject-btn">
+
+            <button
+                type="button"
+                onclick="logout()"
+                class="admin-btn reject-btn">
                 Logout
             </button>
         </nav>
+
     </header>
 
     <main class="container">
 
         <h1>Admin Dashboard</h1>
+
         <p>Manage students, payments and examination questions.</p>
 
-        <!-- STATISTICS -->
+        <!-- DASHBOARD STATISTICS -->
+
         <section id="stats" class="stats-grid">
 
             <div class="stat-card">
@@ -212,7 +192,9 @@
         <div class="admin-grid">
 
             <!-- PAYMENT VERIFICATION -->
+
             <section class="admin-card">
+
                 <h2>💳 Payment Verification</h2>
 
                 <p>
@@ -230,19 +212,25 @@
                 <div id="payments">
                     Loading payments...
                 </div>
+
             </section>
 
             <!-- STUDENT MANAGEMENT -->
+
             <section class="admin-card">
+
                 <h2>👨‍🎓 Student Accounts</h2>
 
                 <div id="students">
                     Loading students...
                 </div>
+
             </section>
 
             <!-- QUESTION UPLOAD -->
+
             <section class="admin-card">
+
                 <h2>📚 Upload Questions</h2>
 
                 <label for="grade">Select Grade</label>
@@ -258,20 +246,10 @@
 
                 <label for="subject">Select Subject</label>
 
+                <!-- admin.js loads subjects and their UUIDs from Supabase -->
+
                 <select id="subject">
-                    <option value="">Select Subject</option>
-                    <option value="Mathematics">Mathematics</option>
-                    <option value="Physics">Physics</option>
-                    <option value="Chemistry">Chemistry</option>
-                    <option value="Biology">Biology</option>
-                    <option value="English">English</option>
-                    <option value="Afan Oromo">Afan Oromo</option>
-                    <option value="Amharic">Amharic</option>
-                    <option value="Civics">Civics</option>
-                    <option value="History">History</option>
-                    <option value="Geography">Geography</option>
-                    <option value="Economics">Economics</option>
-                    <option value="ICT">ICT</option>
+                    <option value="">Loading subjects...</option>
                 </select>
 
                 <br><br>
@@ -281,39 +259,64 @@
                 <input
                     type="file"
                     id="csvFile"
-                    accept=".csv"
+                    accept=".csv,text/csv"
                 >
 
                 <br><br>
 
-                <button id="uploadBtn" class="admin-btn approve-btn">
+                <button
+                    type="button"
+                    id="uploadBtn"
+                    class="admin-btn approve-btn">
                     Upload Questions
                 </button>
 
-                <p id="uploadStatus"></p>
+                <p
+                    id="uploadStatus"
+                    role="status"
+                    aria-live="polite">
+                </p>
+
             </section>
 
             <!-- QUESTION STATISTICS -->
+
             <section class="admin-card">
+
                 <h2>📊 Question Bank</h2>
 
                 <div id="questionCounts">
                     Loading question statistics...
                 </div>
+
             </section>
 
         </div>
 
     </main>
 
-    <!-- SUPABASE -->
+    <!-- SUPABASE LIBRARY -->
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <!-- PROJECT SCRIPTS -->
+    <!-- PROJECT CONFIGURATION -->
+
     <script src="assets/js/config.js"></script>
+
+    <!-- COMMON FUNCTIONS -->
+
     <script src="assets/js/common.js"></script>
+
+    <!-- AUTHENTICATION FUNCTIONS -->
+
     <script src="assets/js/auth.js"></script>
+
+    <!-- ADMIN DASHBOARD AND CSV UPLOAD -->
+
     <script src="assets/js/admin.js"></script>
+
+    <!-- PAYMENT MANAGEMENT -->
+
     <script src="assets/js/admin-payments.js"></script>
 
 </body>

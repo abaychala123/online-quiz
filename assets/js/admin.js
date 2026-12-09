@@ -710,15 +710,123 @@ async function uploadQuestions() {
             );
         }
 
-        const headers = rows.shift().map(
-            x => x.toLowerCase().trim().replace(/^\uFEFF/, "")
+
+// =====================================================
+// LOOMII TECH - ADMIN DASHBOARD
+// =====================================================
+
+
+// =====================================================
+// 1. CSV PARSER
+// =====================================================
+
+function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let value = "";
+    let quoted = false;
+
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const next = text[i + 1];
+
+        if (char === '"' && quoted && next === '"') {
+            value += '"';
+            i++;
+        } else if (char === '"') {
+            quoted = !quoted;
+        } else if (char === "," && !quoted) {
+            row.push(value.trim());
+            value = "";
+        } else if ((char === "\n" || char === "\r") && !quoted) {
+            if (char === "\r" && next === "\n") i++;
+
+            row.push(value.trim());
+
+            if (row.some(item => item !== "")) {
+                rows.push(row);
+            }
+
+            row = [];
+            value = "";
+        } else {
+            value += char;
+        }
+    }
+
+    row.push(value.trim());
+
+    if (row.some(item => item !== "")) {
+        rows.push(row);
+    }
+
+    return rows;
+}
+
+
+// =====================================================
+// 2. UPLOAD QUESTIONS
+// =====================================================
+
+async function uploadQuestions() {
+    const fileInput = $("#csvFile");
+    const file = fileInput?.files?.[0];
+    const status = $("#uploadStatus");
+    const button = $("#uploadBtn");
+
+    if (!file) {
+        return notice(status, "Choose a CSV file first.", "error");
+    }
+
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+        return notice(status, "Please select a CSV file.", "error");
+    }
+
+    const subjectId = $("#subject").value;
+    const grade = Number($("#grade").value);
+
+    if (!subjectId) {
+        return notice(status, "Please select a subject.", "error");
+    }
+
+    if (![9, 10, 11, 12].includes(grade)) {
+        return notice(status, "Please select a valid grade.", "error");
+    }
+
+    button.disabled = true;
+
+    try {
+        // Check logged-in admin
+        const { data: authData, error: authError } =
+            await db.auth.getUser();
+
+        if (authError) throw authError;
+
+        if (!authData.user) {
+            throw new Error("Please log in as admin.");
+        }
+
+        const adminId = authData.user.id;
+
+        // Read CSV
+        const text = await file.text();
+        const rows = parseCSV(text);
+
+        if (rows.length < 2) {
+            throw new Error(
+                "CSV must contain a header and at least one question."
+            );
+        }
+
+        // Read CSV headers
+        const headers = rows.shift().map(header =>
+            header.toLowerCase().trim().replace(/^\uFEFF/, "")
         );
 
-        const ix = key => headers.indexOf(key);
+        const index = key => headers.indexOf(key);
 
-        // IMPORTANT: correct_index matches your Supabase table.
-
-        const required = [
+        // Match your Supabase questions table
+        const requiredColumns = [
             "question",
             "option_a",
             "option_b",
@@ -728,42 +836,29 @@ async function uploadQuestions() {
             "explanation"
         ];
 
-        const missing = required.filter(key => ix(key) < 0);
+        const missing = requiredColumns.filter(
+            column => index(column) === -1
+        );
 
         if (missing.length) {
-            return notice(
-                status,
-                "Missing columns: " + missing.join(", "),
-                "error"
+            throw new Error(
+                "Missing columns: " + missing.join(", ")
             );
         }
 
-        const subjectId = $("#subject").value;
-        const grade = Number($("#grade").value);
+        const validQuestions = [];
+        const invalidRows = [];
 
-        if (!subjectId) {
-            return notice(status, "Please select a subject.", "error");
-        }
-
-        if (![9, 10, 11, 12].includes(grade)) {
-            return notice(status, "Select a valid grade.", "error");
-        }
-
-        const valid = [];
-        const bad = [];
-
-        rows.forEach((r, i) => {
-
+        // Validate every CSV row
+        rows.forEach((row, rowIndex) => {
             const get = key => {
-                const index = ix(key);
-                return index < 0 ? "" : (r[index] || "");
+                const i = index(key);
+                return i === -1 ? "" : (row[i] || "").trim();
             };
 
-            const correct = get("correct_index")
-                .trim()
-                .toUpperCase();
+            const answer = get("correct_index").toUpperCase();
 
-            const correctIndex = {
+            const correctIndexMap = {
                 A: 0,
                 B: 1,
                 C: 2,
@@ -772,21 +867,25 @@ async function uploadQuestions() {
                 "1": 1,
                 "2": 2,
                 "3": 3
-            }[correct];
+            };
 
-            const marksValue = get("marks").trim();
-            const marks = marksValue === "" ? 1 : Number(marksValue);
+            const correctIndex = correctIndexMap[answer];
+
+            const marksText = get("marks");
+            const marks = marksText === "" ? 1 : Number(marksText);
+
+            const options = [
+                get("option_a"),
+                get("option_b"),
+                get("option_c"),
+                get("option_d")
+            ];
 
             const question = {
                 subject_id: subjectId,
                 grade: grade,
                 question: get("question"),
-                options: [
-                    get("option_a"),
-                    get("option_b"),
-                    get("option_c"),
-                    get("option_d")
-                ],
+                options: options,
                 correct_index: correctIndex,
                 explanation: get("explanation"),
                 topic: get("topic") || null,
@@ -797,80 +896,414 @@ async function uploadQuestions() {
 
             if (
                 !question.question ||
-                question.options.some(x => !x) ||
+                options.some(option => !option) ||
                 correctIndex === undefined ||
                 !question.explanation ||
                 !Number.isFinite(marks) ||
                 marks <= 0
             ) {
-                bad.push(i + 2);
+                invalidRows.push(rowIndex + 2);
             } else {
-                valid.push(question);
+                validQuestions.push(question);
             }
         });
 
-        if (bad.length) {
-            return notice(
-                status,
-                `Invalid CSV rows: ${bad.slice(0, 30).join(", ")}. Check the question, four options, correct_index, explanation and marks.`,
-                "error"
+        if (invalidRows.length > 0) {
+            throw new Error(
+                "Invalid CSV rows: " +
+                invalidRows.slice(0, 30).join(", ") +
+                ". Check the question, four options, correct_index, explanation and marks."
             );
         }
 
-        if (valid.length === 0) {
-            return notice(status, "No valid questions found.", "error");
+        if (validQuestions.length === 0) {
+            throw new Error("No valid questions found in the CSV.");
         }
 
-        btn.disabled = true;
+        // Insert questions in batches
+        let uploaded = 0;
 
-        let inserted = 0;
+        for (let i = 0; i < validQuestions.length; i += 100) {
+            const batch = validQuestions.slice(i, i + 100);
 
-        try {
+            const { error } = await db
+                .from("questions")
+                .insert(batch);
 
-            for (let i = 0; i < valid.length; i += 500) {
+            if (error) throw error;
 
-                const batch = valid.slice(i, i + 500);
+            uploaded += batch.length;
 
-                const { error } = await db
-                    .from("questions")
-                    .insert(batch);
+            notice(
+                status,
+                `Uploading... ${uploaded} of ${validQuestions.length} questions saved.`,
+                "success"
+            );
+        }
+
+        notice(
+            status,
+            `Success! ${uploaded} questions uploaded successfully.`,
+            "success"
+        );
+
+        fileInput.value = "";
+
+        // Refresh question statistics
+        await loadQuestionStatistics();
+
+    } catch (error) {
+        console.error("Question upload error:", error);
+
+        notice(
+            status,
+            "Upload failed: " + error.message,
+            "error"
+        );
+    } finally {
+        button.disabled = false;
+    }
+}
+
+
+// =====================================================
+// 3. LOAD QUESTION STATISTICS
+// =====================================================
+
+async function loadQuestionStatistics() {
+    const { count, error } = await db
+        .from("questions")
+        .select("id", {
+            count: "exact",
+            head: true
+        });
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    const totalElement = $("#totalQuestions");
+
+    if (totalElement) {
+        totalElement.textContent = count ?? 0;
+    }
+
+    const { data: subjects, error: subjectError } = await db
+        .from("subjects")
+        .select("id,name,grade")
+        .order("grade")
+        .order("name");
+
+    if (subjectError) {
+        $("#questionCounts").textContent = subjectError.message;
+        return;
+    }
+
+    const counts = await Promise.all(
+        (subjects || []).map(async subject => {
+            const result = await db
+                .from("questions")
+                .select("id", {
+                    count: "exact",
+                    head: true
+                })
+                .eq("subject_id", subject.id);
+
+            if (result.error) throw result.error;
+
+            return `
+                <p>
+                    Grade ${subject.grade} · ${esc(subject.name)}:
+                    <strong>${result.count ?? 0}</strong>
+                </p>
+            `;
+        })
+    );
+
+    $("#questionCounts").innerHTML =
+        counts.join("") || "No subjects found.";
+}
+
+
+// =====================================================
+// 4. LOAD SUBJECTS BY GRADE
+// =====================================================
+
+let adminSubjects = [];
+
+function filterSubjects() {
+    const gradeSelect = $("#grade");
+    const subjectSelect = $("#subject");
+
+    const selectedGrade = Number(gradeSelect.value);
+
+    const filtered = adminSubjects.filter(
+        subject => Number(subject.grade) === selectedGrade
+    );
+
+    subjectSelect.innerHTML = "";
+
+    if (filtered.length === 0) {
+        subjectSelect.innerHTML =
+            '<option value="">No subjects available</option>';
+        return;
+    }
+
+    subjectSelect.innerHTML =
+        '<option value="">Select Subject</option>';
+
+    filtered.forEach(subject => {
+        const option = document.createElement("option");
+
+        // IMPORTANT: use the Supabase UUID
+        option.value = subject.id;
+        option.textContent = subject.name;
+
+        subjectSelect.appendChild(option);
+    });
+}
+
+
+// =====================================================
+// 5. ADMIN DASHBOARD
+// =====================================================
+
+(async function initializeAdminDashboard() {
+    try {
+        // Check admin role
+        const profile = await requireRole(["admin"]);
+
+        if (!profile) return;
+
+        await setupProfileWidget(profile);
+
+        // Load database information
+        const [
+            paymentResult,
+            studentResult,
+            subjectResult,
+            questionResult
+        ] = await Promise.all([
+
+            db.from("payments")
+                .select(
+                    "*,profiles!payments_student_id_fkey(full_name,email,grade)"
+                )
+                .order("created_at", { ascending: false }),
+
+            db.from("profiles")
+                .select("*")
+                .eq("role", "student")
+                .order("created_at", { ascending: false }),
+
+            db.from("subjects")
+                .select("id,name,grade")
+                .order("grade")
+                .order("name"),
+
+            db.from("questions")
+                .select("id", {
+                    count: "exact",
+                    head: true
+                })
+        ]);
+
+        if (paymentResult.error) throw paymentResult.error;
+        if (studentResult.error) throw studentResult.error;
+        if (subjectResult.error) throw subjectResult.error;
+        if (questionResult.error) throw questionResult.error;
+
+        const payments = paymentResult.data || [];
+        const students = studentResult.data || [];
+
+        adminSubjects = subjectResult.data || [];
+
+        // Dashboard statistics
+        const pendingCount = payments.filter(
+            payment => payment.status === "pending"
+        ).length;
+
+        $("#stats").innerHTML = `
+            <div class="stat-card">
+                <p>Total Students</p>
+                <h3>${students.length}</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>Pending Payments</p>
+                <h3>${pendingCount}</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Questions</p>
+                <h3>${questionResult.count ?? 0}</h3>
+            </div>
+        `;
+
+        // Load payments
+        $("#payments").innerHTML = payments.map(payment => {
+            const student = payment.profiles || {};
+
+            return `
+                <div class="payment-item">
+
+                    <h3>${esc(student.full_name || payment.student_id)}</h3>
+
+                    <p><strong>Email:</strong> ${esc(student.email || "")}</p>
+
+                    <p><strong>Grade:</strong> ${esc(student.grade || "Not specified")}</p>
+
+                    <p>
+                        <strong>Amount:</strong>
+                        ${esc(payment.amount)} ${esc(payment.currency || "ETB")}
+                    </p>
+
+                    <p><strong>Method:</strong> ${esc(payment.method || "")}</p>
+
+                    <p>
+                        <strong>Transaction reference:</strong>
+                        ${esc(payment.transaction_ref || "Not provided")}
+                    </p>
+
+                    <p>
+                        <strong>Payment date:</strong>
+                        ${esc(payment.paid_at || "Not provided")}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        <span class="status ${esc(payment.status)}">
+                            ${esc(payment.status)}
+                        </span>
+                    </p>
+
+                    ${
+                        payment.receipt_url
+                        ? `
+                            <p>
+                                <strong>Receipt path:</strong>
+                                ${esc(payment.receipt_url)}
+                            </p>
+                        `
+                        : `<p>No receipt uploaded.</p>`
+                    }
+
+                    ${
+                        payment.admin_note
+                        ? `<p><strong>Admin note:</strong> ${esc(payment.admin_note)}</p>`
+                        : ""
+                    }
+
+                    ${
+                        payment.status === "pending"
+                        ? `
+                            <div class="payment-actions">
+
+                                <button
+                                    type="button"
+                                    class="admin-btn approve-btn"
+                                    data-approve="${payment.id}">
+                                    Approve Payment
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="admin-btn reject-btn"
+                                    data-reject="${payment.id}">
+                                    Reject Payment
+                                </button>
+
+                            </div>
+                        `
+                        : ""
+                    }
+
+                </div>
+            `;
+        }).join("") || "No payment submissions found.";
+
+        // Payment approval and rejection
+        $("#payments").addEventListener("click", async event => {
+            const button = event.target.closest(
+                "[data-approve], [data-reject]"
+            );
+
+            if (!button) return;
+
+            const paymentId =
+                button.dataset.approve || button.dataset.reject;
+
+            const approve = Boolean(button.dataset.approve);
+
+            const confirmed = confirm(
+                approve
+                    ? "Have you verified this student's CBE payment?"
+                    : "Are you sure you want to reject this payment?"
+            );
+
+            if (!confirmed) return;
+
+            button.disabled = true;
+
+            try {
+                const { error } = await db.rpc(
+                    "admin_review_payment",
+                    {
+                        p_payment_id: paymentId,
+                        p_approve: approve,
+                        p_note: approve
+                            ? "CBE payment verified"
+                            : "Payment not verified"
+                    }
+                );
 
                 if (error) throw error;
 
-                inserted += batch.length;
-
-                notice(
-                    status,
-                    `Uploaded ${inserted} of ${valid.length} questions...`,
-                    "success"
+                alert(
+                    approve
+                        ? "Payment approved successfully."
+                        : "Payment rejected successfully."
                 );
+
+                location.reload();
+
+            } catch (error) {
+                alert("Payment review failed: " + error.message);
+                button.disabled = false;
             }
+        });
 
-            notice(
-                status,
-                `Success! ${inserted} questions uploaded successfully.`,
-                "success"
-            );
+        // Student management
+        $("#students").innerHTML = students.map(student => `
+            <div class="student-item">
 
-            fileInput.value = "";
+                <strong>${esc(student.full_name || student.email)}</strong>
 
-            location.reload();
+                <p><strong>Email:</strong> ${esc(student.email)}</p>
 
-        } catch (error) {
+                <p><strong>Grade:</strong> ${esc(student.grade || "Not specified")}</p>
 
-            notice(
-                status,
-                `Upload stopped after ${inserted} questions: ${error.message}. Previously saved batches remain in the database.`,
-                "error"
-            );
+                <p>
+                    <strong>Account status:</strong>
+                    ${esc(student.account_status || "Not specified")}
+                </p>
 
-        } finally {
+            </div>
+        `).join("") || "No students found.";
 
-            btn.disabled = false;
-        }
+        // Grade and subject dropdowns
+        $("#grade").addEventListener("change", filterSubjects);
+        filterSubjects();
+
+        // Question statistics
+        await loadQuestionStatistics();
+
+        // Upload button
+        $("#uploadBtn").addEventListener("click", uploadQuestions);
 
     } catch (error) {
-
-        notice(status, error.message, "error");
+        console.error("Admin dashboard error:", error);
+        alert("Admin dashboard error: " + error.message);
     }
-}
+})();
