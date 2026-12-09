@@ -2,175 +2,171 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Payment Verification | Quiz Academy</title>
+    <title>Payment Verification | Quiz Academy</title>
 
-<style>
-* {
-    box-sizing: border-box;
-}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-body {
-    margin: 0;
-    padding: 25px;
-    background: #f3f6fc;
-    font-family: Arial, sans-serif;
-    color: #172033;
-}
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f3f6fc;
+            font-family: Arial, sans-serif;
+            color: #172033;
+        }
 
-.container {
-    max-width: 850px;
-    margin: 25px auto;
-}
+        .container {
+            max-width: 850px;
+            margin: 25px auto;
+        }
 
-.card {
-    background: white;
-    padding: 30px;
-    border: 1px solid #dce5f2;
-    border-radius: 20px;
-    margin-bottom: 22px;
-    box-shadow: 0 8px 25px rgba(0,0,0,.03);
-}
+        .card {
+            background: white;
+            padding: 30px;
+            border: 1px solid #dce5f2;
+            border-radius: 20px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 25px rgba(0,0,0,.03);
+        }
 
-h1 {
-    font-size: 28px;
-    margin-top: 0;
-}
+        h1 {
+            font-size: 28px;
+            margin-top: 0;
+        }
 
-h2 {
-    font-size: 21px;
-}
+        h2 {
+            font-size: 21px;
+        }
 
-.account {
-    background: #eef4ff;
-    border: 1px solid #cbdcff;
-    padding: 22px;
-    border-radius: 15px;
-}
+        .account {
+            background: #eef4ff;
+            border: 1px solid #cbdcff;
+            padding: 22px;
+            border-radius: 15px;
+        }
 
-.account p {
-    margin: 12px 0;
-    line-height: 1.6;
-}
+        .account p {
+            margin: 12px 0;
+            line-height: 1.6;
+        }
 
-.account strong {
-    color: #234cdb;
-}
+        .account strong {
+            color: #234cdb;
+        }
 
-.amount {
-    font-size: 27px;
-    font-weight: bold;
-    color: #2453e8;
-}
+        .amount {
+            font-size: 27px;
+            font-weight: bold;
+            color: #2453e8;
+        }
 
-.copy-btn {
-    width: auto;
-    padding: 8px 13px;
-    margin: 5px;
-    font-size: 13px;
-    background: #e0e9ff;
-    color: #234cdb;
-}
+        .copy-btn {
+            width: auto;
+            padding: 8px 13px;
+            margin: 5px;
+            font-size: 13px;
+            background: #e0e9ff;
+            color: #234cdb;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
 
-label {
-    display: block;
-    font-weight: 600;
-    margin: 22px 0 10px;
-}
+        label {
+            display: block;
+            font-weight: 600;
+            margin: 22px 0 10px;
+        }
 
-input {
-    width: 100%;
-    padding: 16px;
-    font-size: 16px;
-    border: 1px solid #d1dced;
-    border-radius: 12px;
-    outline: none;
-}
+        input {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            border: 1px solid #d1dced;
+            border-radius: 12px;
+            outline: none;
+        }
 
-input:focus {
-    border-color: #315bea;
-}
+        input:focus {
+            border-color: #315bea;
+        }
 
-input[type="file"] {
-    background: #f8faff;
-}
+        input[type="file"] {
+            background: #f8faff;
+        }
 
-.help {
-    font-size: 13px;
-    color: #64748b;
-    line-height: 1.6;
-}
+        .help {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.6;
+        }
 
-#preview {
-    display: none;
-    max-width: 100%;
-    max-height: 300px;
-    margin-top: 15px;
-    border-radius: 12px;
-    border: 1px solid #ddd;
-}
+        #preview {
+            display: none;
+            max-width: 100%;
+            max-height: 300px;
+            margin-top: 15px;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+        }
 
-.submit-btn {
-    width: 100%;
-    padding: 18px;
-    margin-top: 25px;
-    background: #315bea;
-    color: white;
-    border: none;
-    border-radius: 12px;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-}
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            margin-top: 25px;
+            background: #315bea;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
 
-.submit-btn:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-}
+        .submit-btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
 
-#message {
-    display: none;
-    margin-top: 20px;
-    padding: 15px;
-    border-radius: 10px;
-    line-height: 1.5;
-}
+        #message {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            line-height: 1.5;
+        }
 
-.success {
-    display: block !important;
-    background: #e7f9ed;
-    color: #16753a;
-}
+        .success {
+            display: block !important;
+            background: #e7f9ed;
+            color: #16753a;
+        }
 
-.error {
-    display: block !important;
-    background: #fff0f0;
-    color: #c62828;
-}
+        .error {
+            display: block !important;
+            background: #fff0f0;
+            color: #c62828;
+        }
 
-.pending {
-    background: #fff7df;
-    padding: 12px;
-    border-radius: 10px;
-    color: #8a5a00;
-}
+        @media(max-width:600px) {
+            body {
+                padding: 12px;
+            }
 
-@media(max-width:600px) {
-    body {
-        padding: 12px;
-    }
+            .card {
+                padding: 20px;
+            }
 
-    .card {
-        padding: 20px;
-    }
-
-    h1 {
-        font-size: 24px;
-    }
-}
-</style>
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -191,9 +187,7 @@ input[type="file"] {
 
             <p>
                 Account Number:
-                <strong id="accountNumber">
-                    1000640894214
-                </strong>
+                <strong id="accountNumber">1000640894214</strong>
 
                 <button
                     type="button"
@@ -215,8 +209,8 @@ input[type="file"] {
             <div class="amount">200 ETB</div>
 
             <p>
-                Transfer exactly 200 ETB to the CBE
-                account above and upload your payment receipt.
+                Transfer exactly 200 ETB to the CBE account
+                above and upload your payment receipt.
             </p>
 
         </div>
@@ -235,8 +229,7 @@ input[type="file"] {
                 type="number"
                 id="amount"
                 value="200"
-                readonly
-            >
+                readonly>
 
             <label for="reference">
                 CBE transaction/reference number
@@ -247,31 +240,25 @@ input[type="file"] {
                 id="reference"
                 placeholder="Enter transaction reference number"
                 maxlength="100"
-                required
-            >
+                required>
 
             <label for="paymentDate">Payment date</label>
 
             <input
                 type="date"
                 id="paymentDate"
-                required
-            >
+                required>
 
-            <label for="receipt">
-                Upload receipt image
-            </label>
+            <label for="receipt">Upload receipt image</label>
 
             <input
                 type="file"
                 id="receipt"
                 accept="image/jpeg,image/png,image/webp"
-                required
-            >
+                required>
 
             <p class="help">
-                Accepted: JPG, PNG, WEBP.
-                Maximum size: 5 MB.
+                Accepted: JPG, PNG, WEBP. Maximum size: 5 MB.
             </p>
 
             <img id="preview" alt="Payment receipt preview">
@@ -280,9 +267,7 @@ input[type="file"] {
                 type="submit"
                 class="submit-btn"
                 id="submitBtn">
-
                 Submit for verification
-
             </button>
 
             <div id="message" role="status"></div>
@@ -295,13 +280,23 @@ input[type="file"] {
 
 <script>
 function copyAccount() {
-    navigator.clipboard.writeText('1000640894214')
-        .then(() => alert('CBE account number copied!'))
-        .catch(() => alert('Please copy the account number manually.'));
+    navigator.clipboard.writeText("1000640894214")
+        .then(() => alert("CBE account number copied!"))
+        .catch(() => alert("Please copy the account number manually."));
 }
 </script>
 
-<script type="module" src="assets/js/payment.js"></script>
+<!-- Load Supabase library first -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Initialize database -->
+<script src="assets/js/config.js"></script>
+
+<!-- Common functions -->
+<script src="assets/js/common.js"></script>
+
+<!-- Payment submission -->
+<script src="assets/js/payment.js"></script>
 
 </body>
 </html>

@@ -1,13 +1,12 @@
 
-
 /* =====================================================
    LOOMII TECH - PAYMENT SUBMISSION
    Student CBE Payment Verification
    HTML + JavaScript + Supabase
    ===================================================== */
 
-// Supabase connection from config.js
-const client = window.db;
+// Supabase client is obtained when needed
+let client = null;
 
 // Payment form elements
 const form = document.getElementById("paymentForm");
@@ -19,11 +18,41 @@ const referenceInput = document.getElementById("reference");
 const dateInput = document.getElementById("paymentDate");
 const preview = document.getElementById("preview");
 
-// Supabase Storage bucket
+// Storage bucket
 const BUCKET = "payment-receipts";
 
-// Fixed registration payment
+// Registration fee
 const PAYMENT_AMOUNT = 200;
+
+
+// =====================================================
+// GET SUPABASE CLIENT
+// =====================================================
+
+function getSupabaseClient() {
+
+    const supabaseClient =
+        window.db || window.supabaseClient;
+
+    if (
+        !supabaseClient ||
+        !supabaseClient.auth ||
+        !supabaseClient.storage ||
+        typeof supabaseClient.from !== "function"
+    ) {
+        console.error("Supabase client not initialized.", {
+            db: window.db,
+            supabaseClient: window.supabaseClient,
+            supabaseLibrary: window.supabase
+        });
+
+        throw new Error(
+            "Database connection not found. Check config.js and payment.html."
+        );
+    }
+
+    return supabaseClient;
+}
 
 
 // =====================================================
@@ -31,6 +60,7 @@ const PAYMENT_AMOUNT = 200;
 // =====================================================
 
 function showMessage(text, type = "info") {
+
     if (!message) return;
 
     message.textContent = text;
@@ -39,10 +69,11 @@ function showMessage(text, type = "info") {
 
 
 // =====================================================
-// SET TODAY'S DATE
+// TODAY'S DATE
 // =====================================================
 
 function getLocalDate() {
+
     const now = new Date();
 
     return new Date(
@@ -51,13 +82,15 @@ function getLocalDate() {
 }
 
 if (dateInput) {
+
     dateInput.value = getLocalDate();
     dateInput.max = getLocalDate();
+
 }
 
 
 // =====================================================
-// PREVIEW RECEIPT IMAGE
+// RECEIPT IMAGE PREVIEW
 // =====================================================
 
 if (receiptInput && preview) {
@@ -67,8 +100,10 @@ if (receiptInput && preview) {
         const file = receiptInput.files[0];
 
         if (!file) {
+
             preview.style.display = "none";
             preview.removeAttribute("src");
+
             return;
         }
 
@@ -85,7 +120,7 @@ if (receiptInput && preview) {
             preview.style.display = "none";
 
             showMessage(
-                "Please select a JPG, PNG, or WEBP image.",
+                "Please select JPG, PNG, or WEBP image.",
                 "error"
             );
 
@@ -106,11 +141,13 @@ if (receiptInput && preview) {
             return;
         }
 
-        // Display image preview
         preview.src = URL.createObjectURL(file);
         preview.style.display = "block";
 
-        showMessage("Receipt image selected successfully.", "success");
+        showMessage(
+            "Receipt image selected successfully.",
+            "success"
+        );
 
     });
 
@@ -132,15 +169,16 @@ if (form) {
 
         try {
 
-            // 1. Check Supabase connection
-            if (!client) {
-                throw new Error(
-                    "Database connection not found. Refresh the page."
-                );
-            }
+            // 1. Get Supabase connection
+            client = getSupabaseClient();
 
-            if (!submitBtn || !receiptInput ||
-                !referenceInput || !dateInput) {
+            // 2. Check form elements
+            if (
+                !submitBtn ||
+                !receiptInput ||
+                !referenceInput ||
+                !dateInput
+            ) {
 
                 throw new Error(
                     "Payment form elements are missing. Check payment.html."
@@ -150,7 +188,7 @@ if (form) {
             submitBtn.disabled = true;
             submitBtn.textContent = "Please wait...";
 
-            // 2. Check student authentication
+            // 3. Get logged-in student
             const {
                 data: authData,
                 error: authError
@@ -159,6 +197,7 @@ if (form) {
             if (authError) throw authError;
 
             if (!authData.user) {
+
                 throw new Error(
                     "Please sign in before submitting payment."
                 );
@@ -166,7 +205,7 @@ if (form) {
 
             const user = authData.user;
 
-            // 3. Check student profile
+            // 4. Get student profile
             const {
                 data: profile,
                 error: profileError
@@ -179,21 +218,24 @@ if (form) {
             if (profileError) throw profileError;
 
             if (!profile || profile.role !== "student") {
+
                 throw new Error(
                     "Only student accounts can submit registration payments."
                 );
             }
 
             if (profile.account_status === "approved") {
+
                 throw new Error(
                     "Your account is already approved."
                 );
             }
 
-            // 4. Validate receipt
+            // 5. Validate receipt
             const file = receiptInput.files[0];
 
             if (!file) {
+
                 throw new Error(
                     "Please upload your CBE payment receipt."
                 );
@@ -206,42 +248,47 @@ if (form) {
             ];
 
             if (!allowedTypes.includes(file.type)) {
+
                 throw new Error(
                     "Receipt must be JPG, PNG, or WEBP."
                 );
             }
 
             if (file.size > 5 * 1024 * 1024) {
+
                 throw new Error(
                     "Receipt must be 5 MB or smaller."
                 );
             }
 
-            // 5. Validate transaction reference
+            // 6. Validate transaction reference
             const reference = referenceInput.value.trim();
 
             if (!reference) {
+
                 throw new Error(
                     "Enter your CBE transaction reference number."
                 );
             }
 
-            // 6. Validate payment date
+            // 7. Validate payment date
             const paymentDate = dateInput.value;
 
             if (!paymentDate) {
+
                 throw new Error(
                     "Please select your payment date."
                 );
             }
 
             if (paymentDate > getLocalDate()) {
+
                 throw new Error(
                     "Payment date cannot be in the future."
                 );
             }
 
-            // 7. Create unique receipt filename
+            // 8. Create unique receipt filename
             const extension = {
                 "image/jpeg": "jpg",
                 "image/png": "png",
@@ -249,13 +296,15 @@ if (form) {
             }[file.type];
 
             const uniqueName =
-                Date.now() + "-" +
+                Date.now() +
+                "-" +
                 Math.random().toString(36).slice(2) +
-                "." + extension;
+                "." +
+                extension;
 
             uploadedPath = `${user.id}/${uniqueName}`;
 
-            // 8. Upload receipt to Supabase Storage
+            // 9. Upload receipt
             submitBtn.textContent = "Uploading receipt...";
 
             const {
@@ -269,7 +318,7 @@ if (form) {
 
             if (uploadError) throw uploadError;
 
-            // 9. Save payment in existing payments table
+            // 10. Save payment to existing payments table
             submitBtn.textContent = "Saving payment...";
 
             const {
@@ -291,19 +340,23 @@ if (form) {
 
             paymentSaved = true;
 
-            // 10. Update message
+            // 11. Success message
             showMessage(
                 "Payment submitted successfully! Your 200 ETB payment is waiting for admin verification.",
                 "success"
             );
 
-            // 11. Reset form
+            // 12. Reset form
             form.reset();
 
             dateInput.value = getLocalDate();
 
-            preview.removeAttribute("src");
-            preview.style.display = "none";
+            if (preview) {
+
+                preview.removeAttribute("src");
+                preview.style.display = "none";
+
+            }
 
         } catch (error) {
 
@@ -312,21 +365,33 @@ if (form) {
                 error
             );
 
-            // Delete uploaded receipt if saving failed
+            // Remove uploaded receipt if database insert failed
             if (uploadedPath && !paymentSaved && client) {
 
-                const {
-                    error: cleanupError
-                } = await client.storage
-                    .from(BUCKET)
-                    .remove([uploadedPath]);
+                try {
 
-                if (cleanupError) {
+                    const {
+                        error: cleanupError
+                    } = await client.storage
+                        .from(BUCKET)
+                        .remove([uploadedPath]);
+
+                    if (cleanupError) {
+                        console.error(
+                            "Receipt cleanup error:",
+                            cleanupError
+                        );
+                    }
+
+                } catch (cleanupException) {
+
                     console.error(
-                        "Receipt cleanup error:",
-                        cleanupError
+                        "Receipt cleanup exception:",
+                        cleanupException
                     );
+
                 }
+
             }
 
             showMessage(
@@ -337,12 +402,22 @@ if (form) {
         } finally {
 
             if (submitBtn) {
+
                 submitBtn.disabled = false;
-                submitBtn.textContent = "Submit for verification";
+
+                submitBtn.textContent =
+                    "Submit for verification";
+
             }
 
         }
 
     });
+
+} else {
+
+    console.error(
+        "Payment form not found. Check paymentForm ID in payment.html."
+    );
 
 }
