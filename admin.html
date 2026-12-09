@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Admin Console | Quiz Academy</title>
+    <title>Admin Console | LOOMII TECH Quiz Academy</title>
 
     <link rel="stylesheet" href="assets/css/style.css">
 
@@ -15,327 +15,306 @@
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 20px;
-            margin: 24px 0;
+            margin-top: 25px;
         }
 
-        .stats {
+        .admin-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+        }
+
+        .admin-card h2 {
+            margin-bottom: 18px;
+        }
+
+        .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-            margin: 24px 0;
+            gap: 15px;
         }
 
-        .stats .card {
-            padding: 22px;
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
         }
 
-        .stats .card b {
-            display: block;
+        .stat-card h3 {
             font-size: 28px;
+            margin: 8px 0;
         }
 
-        .stats .card span {
-            color: #64748b;
+        .payment-item,
+        .student-item {
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            padding: 15px;
+            margin-bottom: 15px;
         }
 
-        .rowline {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            padding: 14px 0;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        .rowline small {
+        .payment-item img {
+            width: 100%;
+            max-width: 250px;
+            max-height: 250px;
+            object-fit: contain;
             display: block;
-            margin-top: 5px;
-            color: #64748b;
+            margin: 12px 0;
+            border-radius: 8px;
         }
 
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
+        .admin-btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px 5px 5px 0;
         }
 
-        .form-grid .full {
-            grid-column: 1 / -1;
+        .approve-btn {
+            background: #16a34a;
+            color: white;
         }
 
-        .notice {
-            margin-top: 15px;
+        .reject-btn {
+            background: #dc2626;
+            color: white;
         }
 
-        .top-account {
-            display: flex;
-            align-items: center;
-            gap: 12px;
+        .status {
+            font-weight: bold;
         }
 
-        @media (max-width: 700px) {
-            .admin-grid,
-            .stats,
-            .form-grid {
+        .pending {
+            color: #d97706;
+        }
+
+        .approved {
+            color: #16a34a;
+        }
+
+        .rejected {
+            color: #dc2626;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 11px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        @media(max-width: 768px) {
+            .admin-grid {
                 grid-template-columns: 1fr;
             }
 
-            .form-grid .full {
-                grid-column: auto;
+            .stats-grid {
+                grid-template-columns: 1fr;
             }
 
-            .rowline {
-                align-items: flex-start;
-                flex-direction: column;
-            }
+
+.payment-item,
+.student-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 18px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+}
+
+.receipt-image {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    max-height: 350px;
+    object-fit: contain;
+    margin: 12px 0;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    cursor: zoom-in;
+}
+
+.payment-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.status.pending {
+    color: #d97706;
+}
+
+.status.approved {
+    color: #16a34a;
+}
+
+.status.rejected {
+    color: #dc2626;
+}
+
+
         }
     </style>
 </head>
 
 <body>
 
-    <!-- HEADER -->
     <header class="top">
+        <a href="index.html" class="brand">📘 LOOMII TECH · Admin</a>
 
-        <a class="brand" href="index.html">
-            📘 LOOMII TECH · Admin
-        </a>
-
-        <div class="top-account">
-
-            <div id="profileWidget">
-                Loading admin...
-            </div>
-
-            <button
-                class="btn ghost small"
-                onclick="logout()">
-                Log out
+        <nav>
+            <span id="profileWidget"></span>
+            <button onclick="logout()" class="admin-btn reject-btn">
+                Logout
             </button>
-
-        </div>
-
+        </nav>
     </header>
 
+    <main class="container">
 
-    <main class="wrap">
-
-        <!-- PAGE HEADING -->
-        <div class="heading">
-
-            <div>
-                <span class="eyebrow">ADMIN CONSOLE</span>
-
-                <h1>Manage your quiz platform</h1>
-
-                <p class="muted">
-                    Manage students, verify payments,
-                    upload questions and monitor your platform.
-                </p>
-            </div>
-
-        </div>
-
+        <h1>Admin Dashboard</h1>
+        <p>Manage students, payments and examination questions.</p>
 
         <!-- STATISTICS -->
-        <section id="stats" class="stats">
+        <section id="stats" class="stats-grid">
 
-            <div class="card">
-                <b>...</b>
-                <span>Students</span>
+            <div class="stat-card">
+                <p>Total Students</p>
+                <h3 id="totalStudents">0</h3>
             </div>
 
-            <div class="card">
-                <b>...</b>
-                <span>Pending payments</span>
+            <div class="stat-card">
+                <p>Pending Payments</p>
+                <h3 id="pendingPayments">0</h3>
             </div>
 
-            <div class="card">
-                <b>...</b>
-                <span>Questions</span>
+            <div class="stat-card">
+                <p>Total Questions</p>
+                <h3 id="totalQuestions">0</h3>
             </div>
 
         </section>
 
+        <div class="admin-grid">
 
-        <!-- STUDENTS AND PAYMENTS -->
-        <section class="admin-grid">
+            <!-- PAYMENT VERIFICATION -->
+            <section class="admin-card">
+                <h2>💳 Payment Verification</h2>
 
-            <!-- PAYMENT MANAGEMENT -->
-            <div class="card">
-
-                <h2>Payment verification</h2>
-
-                <p class="muted">
-                    Review student CBE payment submissions.
+                <p>
+                    CBE Account:
+                    <strong>1000640894214</strong>
                 </p>
+
+                <p>
+                    Phone:
+                    <strong>0949324128</strong>
+                </p>
+
+                <p>Review student payment receipts below.</p>
 
                 <div id="payments">
                     Loading payments...
                 </div>
-
-            </div>
-
+            </section>
 
             <!-- STUDENT MANAGEMENT -->
-            <div class="card">
-
-                <h2>Student accounts</h2>
-
-                <p class="muted">
-                    View registered students and their account status.
-                </p>
+            <section class="admin-card">
+                <h2>👨‍🎓 Student Accounts</h2>
 
                 <div id="students">
                     Loading students...
                 </div>
+            </section>
 
-            </div>
+            <!-- QUESTION UPLOAD -->
+            <section class="admin-card">
+                <h2>📚 Upload Questions</h2>
 
-        </section>
+                <label for="grade">Select Grade</label>
 
+                <select id="grade">
+                    <option value="9">Grade 9</option>
+                    <option value="10">Grade 10</option>
+                    <option value="11">Grade 11</option>
+                    <option value="12">Grade 12</option>
+                </select>
 
-        <!-- QUESTION UPLOAD -->
-        <section class="card">
+                <br><br>
 
-            <h2>Question bank · Bulk upload</h2>
+                <label for="subject">Select Subject</label>
 
-            <p class="muted">
-                Upload CSV files containing questions for
-                Grades 9, 10, 11 and 12.
-                Questions are processed in batches of 500.
-            </p>
+                <select id="subject">
+                    <option value="">Select Subject</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="Biology">Biology</option>
+                    <option value="English">English</option>
+                    <option value="Afan Oromo">Afan Oromo</option>
+                    <option value="Amharic">Amharic</option>
+                    <option value="Civics">Civics</option>
+                    <option value="History">History</option>
+                    <option value="Geography">Geography</option>
+                    <option value="Economics">Economics</option>
+                    <option value="ICT">ICT</option>
+                </select>
 
+                <br><br>
 
-            <div class="form-grid">
+                <label for="csvFile">Choose CSV File</label>
 
-                <!-- GRADE -->
-                <label>
-                    Grade
+                <input
+                    type="file"
+                    id="csvFile"
+                    accept=".csv"
+                >
 
-                    <select id="grade">
+                <br><br>
 
-                        <option value="9">Grade 9</option>
-                        <option value="10">Grade 10</option>
-                        <option value="11">Grade 11</option>
-                        <option value="12">Grade 12</option>
+                <button id="uploadBtn" class="admin-btn approve-btn">
+                    Upload Questions
+                </button>
 
-                    </select>
+                <p id="uploadStatus"></p>
+            </section>
 
-                </label>
+            <!-- QUESTION STATISTICS -->
+            <section class="admin-card">
+                <h2>📊 Question Bank</h2>
 
+                <div id="questionCounts">
+                    Loading question statistics...
+                </div>
+            </section>
 
-                <!-- SUBJECT -->
-                <label>
-                    Subject
-
-                    <select id="subject">
-                        <option value="">
-                            Select subject
-                        </option>
-                    </select>
-
-                </label>
-
-
-                <!-- CSV FILE -->
-                <label class="full">
-
-                    CSV question file
-
-                    <input
-                        type="file"
-                        id="csvFile"
-                        accept=".csv,text/csv">
-
-                </label>
-
-            </div>
-
-
-            <p class="muted">
-                Required CSV columns:
-                question, option_a, option_b, option_c,
-                option_d, correct, explanation.
-            </p>
-
-            <p class="muted">
-                Optional columns:
-                topic, difficulty, marks.
-            </p>
-
-
-            <button
-                type="button"
-                id="uploadBtn"
-                class="btn">
-
-                Upload all questions
-
-            </button>
-
-
-            <div
-                id="uploadStatus"
-                class="notice"
-                aria-live="polite">
-            </div>
-
-
-            <p>
-                <a href="templates/question-template.csv" download>
-                    Download CSV template
-                </a>
-            </p>
-
-        </section>
-
-
-        <!-- QUESTION TOTALS -->
-        <section class="card">
-
-            <h2>Question bank totals</h2>
-
-            <div id="questionCounts">
-                Loading question totals...
-            </div>
-
-        </section>
-
-
-        <!-- QUIZ SETTINGS -->
-        <section class="card">
-
-            <h2>Quiz settings</h2>
-
-            <p>
-                Students can start a practice quiz from each
-                subject dashboard.
-            </p>
-
-            <p class="muted">
-                Configure the default question count,
-                practice duration and registration fee
-                in the Supabase app_settings table.
-            </p>
-
-        </section>
+        </div>
 
     </main>
-
 
     <!-- SUPABASE -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <!-- APPLICATION SCRIPTS -->
+    <!-- PROJECT SCRIPTS -->
     <script src="assets/js/config.js"></script>
-
     <script src="assets/js/common.js"></script>
-
     <script src="assets/js/auth.js"></script>
-
     <script src="assets/js/admin.js"></script>
+    <script src="assets/js/admin-payments.js"></script>
 
 </body>
-
 </html>

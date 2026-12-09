@@ -1,1 +1,307 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registration payment</title><link rel="stylesheet" href="assets/css/style.css"></head><body><header class="top"><a class="brand" href="index.html">📘 Quiz Academy</a><button class="btn ghost small" onclick="logout()">Log out</button></header><main class="wrap narrow"><h1>Registration payment</h1><div class="card"><div class="price">200 ETB</div><p>Pay the one-time registration fee to the school's CBE account shown below. Then submit your transaction reference. Admin verifies the payment manually.</p><div id="bankDetails" class="notice">Ask your school administrator to configure the official CBE account details before accepting payments.</div></div><form id="paymentForm" class="card stack"><label>Amount (ETB)<input name="amount" type="number" value="200" readonly></label><label>CBE transaction/reference number<input name="transaction_ref" required maxlength="100"></label><label>Payment date<input name="paid_at" type="date" required></label><label>Optional receipt image URL<input name="receipt_url" type="url" placeholder="Paste a secure receipt link if available"></label><button class="btn">Submit for verification</button></form><div id="message" class="notice"></div><a href="student.html">Go to student area</a></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/config.js"></script><script src="assets/js/common.js"></script><script src="assets/js/payment.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Payment Verification | Quiz Academy</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px;
+    background: #f3f6fc;
+    font-family: Arial, sans-serif;
+    color: #172033;
+}
+
+.container {
+    max-width: 850px;
+    margin: 25px auto;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    border: 1px solid #dce5f2;
+    border-radius: 20px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.03);
+}
+
+h1 {
+    font-size: 28px;
+    margin-top: 0;
+}
+
+h2 {
+    font-size: 21px;
+}
+
+.account {
+    background: #eef4ff;
+    border: 1px solid #cbdcff;
+    padding: 22px;
+    border-radius: 15px;
+}
+
+.account p {
+    margin: 12px 0;
+    line-height: 1.6;
+}
+
+.account strong {
+    color: #234cdb;
+}
+
+.amount {
+    font-size: 27px;
+    font-weight: bold;
+    color: #2453e8;
+}
+
+.copy-btn {
+    width: auto;
+    padding: 8px 13px;
+    margin: 5px;
+    font-size: 13px;
+    background: #e0e9ff;
+    color: #234cdb;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin: 22px 0 10px;
+}
+
+input {
+    width: 100%;
+    padding: 16px;
+    font-size: 16px;
+    border: 1px solid #d1dced;
+    border-radius: 12px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #315bea;
+}
+
+input[type="file"] {
+    background: #f8faff;
+}
+
+.help {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+#preview {
+    display: none;
+    max-width: 100%;
+    max-height: 300px;
+    margin-top: 15px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 18px;
+    margin-top: 25px;
+    background: #315bea;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.submit-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+#message {
+    display: none;
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    line-height: 1.5;
+}
+
+.success {
+    display: block !important;
+    background: #e7f9ed;
+    color: #16753a;
+}
+
+.error {
+    display: block !important;
+    background: #fff0f0;
+    color: #c62828;
+}
+
+.pending {
+    background: #fff7df;
+    padding: 12px;
+    border-radius: 10px;
+    color: #8a5a00;
+}
+
+@media(max-width:600px) {
+    body {
+        padding: 12px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>📘 Quiz Academy</h1>
+        <h2>CBE Payment Information</h2>
+
+        <div class="account">
+
+            <p>
+                Bank:
+                <strong>Commercial Bank of Ethiopia (CBE)</strong>
+            </p>
+
+            <p>
+                Account Number:
+                <strong id="accountNumber">
+                    1000640894214
+                </strong>
+
+                <button
+                    type="button"
+                    class="copy-btn"
+                    onclick="copyAccount()">
+                    Copy
+                </button>
+            </p>
+
+            <p>
+                Admin Phone:
+                <strong>0949324128</strong>
+            </p>
+
+            <hr>
+
+            <p>Required Payment</p>
+
+            <div class="amount">200 ETB</div>
+
+            <p>
+                Transfer exactly 200 ETB to the CBE
+                account above and upload your payment receipt.
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Submit Payment for Verification</h2>
+
+        <form id="paymentForm">
+
+            <label for="amount">Amount (ETB)</label>
+
+            <input
+                type="number"
+                id="amount"
+                value="200"
+                readonly
+            >
+
+            <label for="reference">
+                CBE transaction/reference number
+            </label>
+
+            <input
+                type="text"
+                id="reference"
+                placeholder="Enter transaction reference number"
+                maxlength="100"
+                required
+            >
+
+            <label for="paymentDate">Payment date</label>
+
+            <input
+                type="date"
+                id="paymentDate"
+                required
+            >
+
+            <label for="receipt">
+                Upload receipt image
+            </label>
+
+            <input
+                type="file"
+                id="receipt"
+                accept="image/jpeg,image/png,image/webp"
+                required
+            >
+
+            <p class="help">
+                Accepted: JPG, PNG, WEBP.
+                Maximum size: 5 MB.
+            </p>
+
+            <img id="preview" alt="Payment receipt preview">
+
+            <button
+                type="submit"
+                class="submit-btn"
+                id="submitBtn">
+
+                Submit for verification
+
+            </button>
+
+            <div id="message" role="status"></div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+function copyAccount() {
+    navigator.clipboard.writeText('1000640894214')
+        .then(() => alert('CBE account number copied!'))
+        .catch(() => alert('Please copy the account number manually.'));
+}
+</script>
+
+<script type="module" src="assets/js/payment.js"></script>
+
+</body>
+</html>
