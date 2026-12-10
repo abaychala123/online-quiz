@@ -1,69 +1,557 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Student Registration | Quiz Academy</title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | LOOMII TECH</title>
+
+    <meta name="description" content="Register for LOOMII TECH Secondary School Quiz Academy, Grades 9–12.">
+    <meta name="theme-color" content="#14213d">
+
+    <!-- PWA -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./assets/images/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="LOOMII TECH">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="./assets/css/style.css">
+
+    <style>
+        :root {
+            --primary: #315efb;
+            --primary-dark: #2448ce;
+            --dark: #14213d;
+            --muted: #64748b;
+            --border: #e5eaf2;
+            --bg: #f4f7fc;
+            --white: #ffffff;
+            --green: #16a36a;
+            --orange: #e99a22;
+            --red: #dc3545;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body.auth {
+            min-height: 100vh;
+            margin: 0;
+            padding: 25px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(circle at top left, #e3ebff, transparent 40%),
+                radial-gradient(circle at bottom right, #dce9ff, transparent 40%),
+                var(--bg);
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        .panel {
+            width: 100%;
+            max-width: 510px;
+            padding: 35px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 15px 45px rgba(20, 33, 61, .09);
+        }
+
+        .brand {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: var(--dark);
+            text-decoration: none;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            margin-bottom: 10px;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            color: var(--dark);
+            font-size: 30px;
+        }
+
+        .intro {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 23px;
+        }
+
+        .fee-box {
+            padding: 16px;
+            margin-bottom: 24px;
+            background: #edf3ff;
+            border: 1px solid #d5e1ff;
+            border-radius: 12px;
+        }
+
+        .fee-box strong {
+            display: block;
+            color: var(--primary);
+            font-size: 21px;
+            margin-bottom: 5px;
+        }
+
+        .fee-box p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .stack label {
+            display: block;
+            color: var(--dark);
+            font-size: 14px;
+            font-weight: 650;
+        }
+
+        .stack input,
+        .stack select {
+            display: block;
+            width: 100%;
+            height: 48px;
+            margin-top: 8px;
+            padding: 0 13px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            background: #fbfcff;
+            color: var(--dark);
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .stack input:focus,
+        .stack select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(49, 94, 251, .12);
+            background: white;
+        }
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 65px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            transform: translateY(-35%);
+            border: none;
+            background: transparent;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .payment-box {
+            margin-top: 23px;
+            padding: 17px;
+            background: #f8faff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .payment-box h3 {
+            margin: 0 0 12px;
+            font-size: 16px;
+        }
+
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .payment-row:last-child {
+            border-bottom: none;
+        }
+
+        .payment-row span {
+            color: var(--muted);
+        }
+
+        .payment-row strong {
+            color: var(--dark);
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .payment-warning {
+            margin-top: 12px;
+            color: var(--orange);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            width: 100%;
+            min-height: 49px;
+            margin-top: 22px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font-size: 15px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .notice {
+            display: none;
+            margin-top: 17px;
+            padding: 13px;
+            border-radius: 9px;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .notice:not(:empty) {
+            display: block;
+        }
+
+        .notice.error {
+            background: #fff0f0;
+            color: var(--red);
+            border: 1px solid #ffd6d6;
+        }
+
+        .notice.success {
+            background: #eafaf2;
+            color: var(--green);
+            border: 1px solid #c9f0dc;
+        }
+
+        .notice.info {
+            background: #edf3ff;
+            color: var(--primary);
+            border: 1px solid #d5e1ff;
+        }
+
+        .login-link {
+            margin-top: 24px;
+            color: var(--muted);
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .back-home {
+            display: block;
+            margin-top: 20px;
+            color: var(--muted);
+            text-align: center;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .security-note {
+            margin-top: 20px;
+            padding: 12px;
+            background: #f8faff;
+            border-radius: 10px;
+            color: var(--muted);
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        @media(max-width: 480px) {
+            .panel {
+                padding: 25px 19px;
+                border-radius: 16px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .brand {
+                font-size: 21px;
+            }
+        }
+    </style>
 </head>
 
 <body class="auth">
-    <main class="panel">
-        <a class="brand" href="index.html">📘 Quiz Academy</a>
 
-        <h1>Create student account</h1>
+<main class="panel">
 
-        <p class="muted">
-            Registration costs 200 ETB. Your account remains pending
-            until an admin verifies your CBE payment.
+    <a class="brand" href="./index.html">
+        📘 LOOMII TECH
+    </a>
+
+    <span class="eyebrow">GRADES 9–12 QUIZ ACADEMY</span>
+
+    <h1>Create student account</h1>
+
+    <p class="intro">
+        Join LOOMII TECH to practise examination questions,
+        study different subjects and improve your academic performance.
+    </p>
+
+    <!-- REGISTRATION FEE -->
+
+    <div class="fee-box">
+        <strong>200 ETB</strong>
+        <p>
+            One-time student registration fee.
+            Your account requires admin payment verification
+            before quiz access is enabled.
+        </p>
+    </div>
+
+    <!-- REGISTRATION FORM -->
+
+    <form id="registerForm" class="stack">
+
+        <label for="full_name">
+            Full name
+
+            <input
+                id="full_name"
+                name="full_name"
+                type="text"
+                placeholder="Enter your full name"
+                maxlength="120"
+                autocomplete="name"
+                required>
+        </label>
+
+        <label for="email">
+            Email address
+
+            <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="Enter your email"
+                autocomplete="email"
+                required>
+        </label>
+
+        <label for="phone">
+            Phone number
+
+            <input
+                id="phone"
+                name="phone"
+                type="tel"
+                placeholder="Enter your phone number"
+                autocomplete="tel"
+                maxlength="20"
+                required>
+        </label>
+
+        <label for="grade">
+            Select your grade
+
+            <select id="grade" name="grade" required>
+                <option value="">Choose your grade</option>
+                <option value="9">Grade 9</option>
+                <option value="10">Grade 10</option>
+                <option value="11">Grade 11</option>
+                <option value="12">Grade 12</option>
+            </select>
+        </label>
+
+        <label for="password">
+            Create password
+
+            <div class="password-wrap">
+
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    placeholder="Minimum 8 characters"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required>
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    id="togglePassword">
+                    Show
+                </button>
+
+            </div>
+        </label>
+
+        <button
+            class="btn"
+            type="submit"
+            id="registerButton">
+            Create student account
+        </button>
+
+    </form>
+
+    <!-- MESSAGE -->
+
+    <div
+        id="message"
+        class="notice"
+        role="status"
+        aria-live="polite">
+    </div>
+
+    <!-- PAYMENT INSTRUCTIONS -->
+
+    <div class="payment-box">
+
+        <h3>💳 CBE Payment Instructions</h3>
+
+        <div class="payment-row">
+            <span>Bank</span>
+            <strong>Commercial Bank of Ethiopia</strong>
+        </div>
+
+        <div class="payment-row">
+            <span>Account number</span>
+            <strong>1000640894214</strong>
+        </div>
+
+        <div class="payment-row">
+            <span>Phone</span>
+            <strong>0949324128</strong>
+        </div>
+
+        <div class="payment-row">
+            <span>Registration fee</span>
+            <strong>200 ETB</strong>
+        </div>
+
+        <p class="payment-warning">
+            Make your payment using the account details above.
+            Follow the payment submission instructions after registration.
+            Your account will remain pending until an administrator
+            verifies your payment.
         </p>
 
-        <form id="registerForm" class="stack">
-            <label>
-                Full name
-                <input name="full_name" required maxlength="120">
-            </label>
+    </div>
 
-            <label>
-                Email
-                <input name="email" type="email" required>
-            </label>
+    <p class="login-link">
+        Already registered?
+        <a href="./login.html">Sign in</a>
+    </p>
 
-            <label>
-                Phone number
-                <input name="phone" required>
-            </label>
+    <a href="./index.html" class="back-home">
+        ← Back to homepage
+    </a>
 
-            <label>
-                Grade
-                <select name="grade" required>
-                    <option value="">Choose grade</option>
-                    <option value="9">Grade 9</option>
-                    <option value="10">Grade 10</option>
-                    <option value="11">Grade 11</option>
-                    <option value="12">Grade 12</option>
-                </select>
-            </label>
+    <div class="security-note">
+        🔒 Your account is protected by Supabase authentication.
+        Never share your password with anyone.
+    </div>
 
-            <label>
-                Password
-                <input name="password" type="password" minlength="8" required>
-            </label>
+</main>
 
-            <button class="btn" type="submit">Create account</button>
-        </form>
+<!-- SUPABASE -->
 
-        <div id="message" class="notice"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        <p class="muted">
-            Already registered? <a href="login.html">Sign in</a>
-        </p>
-    </main>
+<script src="./assets/js/config.js"></script>
+<script src="./assets/js/common.js"></script>
+<script src="./assets/js/register.js"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/config.js"></script>
-    <script src="assets/js/common.js"></script>
-    <script src="assets/js/register.js"></script>
+<!-- PASSWORD VISIBILITY -->
+
+<script>
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
+
+    togglePassword.addEventListener("click", function () {
+
+        const showPassword = passwordInput.type === "password";
+
+        passwordInput.type = showPassword ? "text" : "password";
+
+        togglePassword.textContent = showPassword ? "Hide" : "Show";
+    });
+</script>
+
+<!-- PWA SERVICE WORKER -->
+
+<script>
+    if ("serviceWorker" in navigator) {
+
+        window.addEventListener("load", function () {
+
+            navigator.serviceWorker.register("./sw.js")
+                .then(function (registration) {
+                    console.log(
+                        "LOOMII TECH PWA registered:",
+                        registration.scope
+                    );
+                })
+                .catch(function (error) {
+                    console.error(
+                        "PWA registration failed:",
+                        error
+                    );
+                });
+
+        });
+    }
+</script>
+
 </body>
 </html>

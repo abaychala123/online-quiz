@@ -1,7 +1,136 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grade 9–12 LOOMII TECH </title><link rel="stylesheet" href="assets/css/style.css">
-<link rel="icon" href="assets/images/favicon.png" type="image/png"></head>
-<body><header class="top"><a class="brand" href="index.html">📘 LOOMII TECH</a><nav><a href="#features">Features</a><a href="login.html">Login</a><a class="btn small" href="register.html"></a></nav></header>
-<main class="hero"><div><span class="eyebrow">LOOMII TECH · GRADES 9–12</span><h1>Learn, practise and <em>improve</em> every day.</h1><p>Practice by grade and subject, take timed quizzes, and understand every answer with clear explanations.</p><div class="actions"><a class="btn" href="register.html">Create student account</a><a class="btn ghost" href="login.html">Sign in</a></div><p class="muted">One-time registration fee: <b>200 ETB</b> · Manual CBE payment verification</p></div><div class="hero-card"><div class="stat"><b>4</b><span>Grades</span></div><div class="stat"><b>12</b><span>Subjects / grade</span></div><div class="stat"><b>14,400</b><span>Target question bank</span></div><hr><p>Admin approval is required before student quiz access is enabled.</p></div></main>
-<section id="features" class="features"><article><b>01 · Study by grade</b><p>Choose Grade 9, 10, 11 or 12 and focus on a subject.</p></article><article><b>02 · Practise securely</b><p>Answers are graded by PostgreSQL functions; answer keys are not exposed before submission.</p></article><article><b>03 · Learn from mistakes</b><p>See the correct option and detailed explanation after each attempt.</p></article></section>
-<footer>© LOOMII TECH · Supabase/PostgreSQL powered</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/config.js"></script><script src="assets/js/common.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Grade 9–12 | LOOMII TECH</title>
+
+  <meta name="description" content="LOOMII TECH - Secondary School Quiz Academy for Grades 9–12.">
+  <meta name="theme-color" content="#14213d">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="./assets/css/style.css">
+
+  <!-- Favicon -->
+  <link rel="icon" href="./assets/images/favicon.png" type="image/png">
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="./manifest.json">
+
+  <!-- Mobile support -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="LOOMII TECH">
+
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+</head>
+
+<body>
+
+  <header class="top">
+    <a class="brand" href="./index.html">📘 LOOMII TECH</a>
+
+    <nav>
+      <a href="#features">Features</a>
+      <a href="./login.html">Login</a>
+      <a class="btn small" href="./register.html">Register</a>
+    </nav>
+  </header>
+
+  <main class="hero">
+    <div>
+      <span class="eyebrow">LOOMII TECH · GRADES 9–12</span>
+
+      <h1>Learn, practise and <em>improve</em> every day.</h1>
+
+      <p>
+        Practice by grade and subject, take timed quizzes,
+        and understand every answer with clear explanations.
+      </p>
+
+      <div class="actions">
+        <a class="btn" href="./register.html">Create student account</a>
+        <a class="btn ghost" href="./login.html">Sign in</a>
+      </div>
+
+      <p class="muted">
+        One-time registration fee: <b>200 ETB</b>
+        · Manual CBE payment verification
+      </p>
+    </div>
+
+    <div class="hero-card">
+      <div class="stat">
+        <b>4</b>
+        <span>Grades</span>
+      </div>
+
+      <div class="stat">
+        <b>12</b>
+        <span>Subjects / grade</span>
+      </div>
+
+      <div class="stat">
+        <b>14,400</b>
+        <span>Target question bank</span>
+      </div>
+
+      <hr>
+
+      <p>
+        Admin approval is required before student quiz access is enabled.
+      </p>
+    </div>
+  </main>
+
+  <section id="features" class="features">
+    <article>
+      <b>01 · Study by grade</b>
+      <p>Choose Grade 9, 10, 11 or 12 and focus on a subject.</p>
+    </article>
+
+    <article>
+      <b>02 · Practise securely</b>
+      <p>
+        Answers are graded by PostgreSQL functions;
+        answer keys are not exposed before submission.
+      </p>
+    </article>
+
+    <article>
+      <b>03 · Learn from mistakes</b>
+      <p>
+        See the correct option and detailed explanation after each attempt.
+      </p>
+    </article>
+  </section>
+
+  <footer>
+    © LOOMII TECH · Supabase/PostgreSQL powered
+  </footer>
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./assets/js/config.js"></script>
+  <script src="./assets/js/common.js"></script>
+
+  <!-- PWA Service Worker -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then(registration => {
+            console.log("LOOMII TECH service worker registered:", registration.scope);
+          })
+          .catch(error => {
+            console.error("Service worker registration failed:", error);
+          });
+      });
+    }
+  </script>
+
+</body>
+</html>

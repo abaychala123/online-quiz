@@ -1,110 +1,192 @@
 
-
 /* =====================================================
-   register.js
-   Student registration using Supabase Authentication
+   LOOMII TECH - Student Registration
+   Supabase Authentication
+   Default account status: pending_payment
    ===================================================== */
 
-const registerForm = document.querySelector("#registerForm");
+document.addEventListener("DOMContentLoaded", () => {
+    const registerForm = document.querySelector("#registerForm");
+    const messageBox = document.querySelector("#message");
 
-if (registerForm) {
+    if (!registerForm) return;
 
-    registerForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
+    const submitButton = registerForm.querySelector(
+        'button[type="submit"]'
+    );
 
-        const form = e.currentTarget;
-        const msg = document.querySelector("#message");
-        const submitButton = form.querySelector('button[type="submit"]');
+    const originalButtonText = submitButton
+        ? submitButton.textContent
+        : "Create account";
 
-        if (!window.db && typeof db === "undefined") {
-            console.error("Supabase database client is not initialized.");
-            msg.textContent = "Database connection is not ready. Please refresh the page.";
+    function showMessage(message, type = "error") {
+        if (!messageBox) {
+            alert(message);
             return;
         }
 
+        if (typeof notice === "function") {
+            notice(messageBox, message, type);
+        } else {
+            messageBox.textContent = message;
+            messageBox.className = `notice ${type}`;
+        }
+    }
+
+    function setLoading(loading) {
+        if (!submitButton) return;
+
+        submitButton.disabled = loading;
+        submitButton.textContent = loading
+            ? "Creating account..."
+            : originalButtonText;
+    }
+
+    registerForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (submitButton && submitButton.disabled) return;
+
         try {
-            const f = new FormData(form);
+            // Check Supabase connection
+            const supabaseClient =
+                typeof db !== "undefined" ? db : window.db;
 
-            const full_name = String(f.get("full_name") || "").trim();
-            const email = String(f.get("email") || "").trim().toLowerCase();
-            const password = String(f.get("password") || "");
-            const grade = Number(f.get("grade"));
-            const phone = String(f.get("phone") || "").trim();
+            if (!supabaseClient || !supabaseClient.auth) {
+                showMessage(
+                    "Database connection is not ready. Please refresh the page.",
+                    "error"
+                );
+                return;
+            }
 
-            // Validation
-            if (!full_name || !email || !password || !phone || !grade) {
-                notice(msg, "Please complete all required fields.", "error");
+            const formData = new FormData(registerForm);
+
+            const full_name = String(
+                formData.get("full_name") || ""
+            ).trim();
+
+            const email = String(
+                formData.get("email") || ""
+            ).trim().toLowerCase();
+
+            const phone = String(
+                formData.get("phone") || ""
+            ).trim();
+
+            const password = String(
+                formData.get("password") || ""
+            );
+
+            const grade = Number(formData.get("grade"));
+
+            // Validate required fields
+            if (!full_name || !email || !phone || !password || !grade) {
+                showMessage(
+                    "Please complete all required fields.",
+                    "error"
+                );
+                return;
+            }
+
+            if (full_name.length < 2 || full_name.length > 120) {
+                showMessage(
+                    "Full name must contain between 2 and 120 characters.",
+                    "error"
+                );
                 return;
             }
 
             if (password.length < 8) {
-                notice(msg, "Password must contain at least 8 characters.", "error");
+                showMessage(
+                    "Password must contain at least 8 characters.",
+                    "error"
+                );
                 return;
             }
 
             if (![9, 10, 11, 12].includes(grade)) {
-                notice(msg, "Please select a valid grade.", "error");
+                showMessage(
+                    "Please select a valid grade.",
+                    "error"
+                );
                 return;
             }
 
-            if (submitButton) {
-                submitButton.disabled = true;
-                submitButton.textContent = "Creating account...";
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showMessage(
+                    "Please enter a valid email address.",
+                    "error"
+                );
+                return;
             }
 
-            // Create Supabase authentication account
-            const { data, error } = await db.auth.signUp({
+            setLoading(true);
+
+            // Create student account.
+            // The database trigger should create the profiles row.
+            // The trigger must assign role = student and
+            // account_status = pending_payment.
+            const { data, error } = await supabaseClient.auth.signUp({
                 email,
                 password,
                 options: {
                     data: {
                         full_name,
-                        grade,
                         phone,
-                        role: "student"
+                        grade
                     }
                 }
             });
 
             if (error) {
-                console.error("Supabase registration error:", error);
-                notice(msg, error.message, "error");
+                console.error("Registration error:", error);
+
+                showMessage(
+                    error.message || "Unable to create your account.",
+                    "error"
+                );
                 return;
             }
 
             if (!data || !data.user) {
-                notice(msg, "Registration failed. Please try again.", "error");
+                showMessage(
+                    "Registration could not be completed. Please try again.",
+                    "error"
+                );
                 return;
             }
 
-            console.log("Student registration result:", data);
+            console.log("Registration successful:", {
+                userId: data.user.id,
+                email: data.user.email,
+                emailConfirmationRequired: !data.session
+            });
 
-            notice(
-                msg,
-                data.session
-                    ? "Account created successfully! Your account is pending payment. Please sign in and submit your 200 ETB CBE payment."
-                    : "Account created! Check your email to confirm your account. After confirmation, sign in and submit your 200 ETB CBE payment.",
-                "success"
-            );
+            registerForm.reset();
 
-            form.reset();
+            if (data.session) {
+                showMessage(
+                    "Your account was created successfully! Your account is pending payment. Sign in and follow the instructions to submit your 200 ETB CBE payment.",
+                    "success"
+                );
+            } else {
+                showMessage(
+                    "Your account was created! Please check your email and confirm your email address. Then sign in to continue with your 200 ETB payment.",
+                    "success"
+                );
+            }
 
         } catch (error) {
-
             console.error("Unexpected registration error:", error);
 
-            notice(
-                msg,
+            showMessage(
                 error.message || "Something went wrong. Please try again.",
                 "error"
             );
 
         } finally {
-
-            if (submitButton) {
-                submitButton.disabled = false;
-                submitButton.textContent = "Create account";
-            }
+            setLoading(false);
         }
     });
-}
+});

@@ -1,61 +1,290 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14213d">
 
-    <title>Admin Console | LOOMII TECH Quiz Academy</title>
+    <title>Admin Dashboard | LOOMII TECH</title>
 
-    <link rel="stylesheet" href="assets/css/style.css">
+    <!-- PWA -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./assets/images/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="LOOMII TECH">
+
+    <link rel="stylesheet" href="./assets/css/style.css">
 
     <style>
-        .admin-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 20px;
-            margin-top: 25px;
+        :root {
+            --primary: #315efb;
+            --primary-dark: #2448ce;
+            --dark: #14213d;
+            --muted: #64748b;
+            --bg: #f4f7fc;
+            --border: #e5eaf2;
+            --green: #16a36a;
+            --red: #dc3545;
+            --orange: #e99a22;
+            --white: #ffffff;
         }
 
-        .admin-card {
-            background: white;
-            padding: 22px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
-            overflow-x: auto;
+        * {
+            box-sizing: border-box;
         }
 
-        .admin-card h2 {
-            margin-bottom: 18px;
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--dark);
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        .top {
+            min-height: 72px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            color: var(--dark);
+            font-size: 21px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .top nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #profileWidget {
+            font-weight: 600;
+        }
+
+        .container {
+            width: 94%;
+            max-width: 1500px;
+            margin: 35px auto;
+        }
+
+        .welcome {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .welcome h1 {
+            font-size: clamp(26px, 4vw, 36px);
+            margin: 0 0 8px;
+        }
+
+        .welcome p {
+            color: var(--muted);
+            margin: 0;
+        }
+
+        #adminDate {
+            color: var(--muted);
+            font-size: 14px;
         }
 
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
         }
 
         .stat-card {
-            background: white;
-            padding: 20px;
+            background: var(--white);
+            padding: 24px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 15px rgba(20,33,61,.04);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
             border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+            font-size: 22px;
+            background: #edf2ff;
+        }
+
+        .stat-card p {
+            color: var(--muted);
+            margin: 12px 0 5px;
+            font-size: 14px;
         }
 
         .stat-card h3 {
-            font-size: 28px;
-            margin: 8px 0;
+            font-size: 31px;
+            margin: 0;
         }
 
-        .payment-item,
-        .student-item {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            padding: 18px;
-            margin-bottom: 18px;
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            align-items: start;
+        }
+
+        .admin-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 15px rgba(20,33,61,.04);
+            min-width: 0;
+        }
+
+        .admin-card h2 {
+            font-size: 21px;
+            margin: 0 0 20px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 14px;
+            margin: -10px 0 18px;
+            line-height: 1.6;
+        }
+
+        .student-toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .student-toolbar input,
+        .student-toolbar select {
+            flex: 1;
+            min-width: 130px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .student-item,
+        .payment-item {
+            border: 1px solid var(--border);
             border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 14px;
+            background: white;
+            overflow-wrap: anywhere;
+        }
+
+        .student-item:hover,
+        .payment-item:hover {
+            border-color: #b9c9ff;
+            box-shadow: 0 4px 12px rgba(49,94,251,.06);
+        }
+
+        .student-item p,
+        .payment-item p {
+            margin: 9px 0;
+            line-height: 1.5;
+        }
+
+        .status {
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+
+        .status.pending {
+            color: var(--orange);
+        }
+
+        .status.approved {
+            color: var(--green);
+        }
+
+        .status.rejected {
+            color: var(--red);
+        }
+
+        .admin-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 4px;
+            transition: .2s;
+        }
+
+        .admin-btn:hover {
+            opacity: .88;
+            transform: translateY(-1px);
+        }
+
+        .approve-btn {
+            background: var(--green);
+            color: white;
+        }
+
+        .reject-btn {
+            background: var(--red);
+            color: white;
+        }
+
+        .primary-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .secondary-btn {
+            background: #eaf0ff;
+            color: var(--primary);
+        }
+
+        .restore-btn {
+            background: #e2f7ed;
+            color: #087b4a;
+        }
+
+        .admin-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none;
         }
 
         .receipt-image {
@@ -65,77 +294,154 @@
             max-height: 350px;
             object-fit: contain;
             margin: 12px 0;
-            border: 1px solid #ddd;
+            border: 1px solid var(--border);
             border-radius: 10px;
             cursor: zoom-in;
         }
 
         .payment-actions {
             display: flex;
-            gap: 10px;
             flex-wrap: wrap;
-            margin-top: 15px;
+            gap: 8px;
+            margin-top: 12px;
         }
 
-        .admin-btn {
-            padding: 9px 16px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            margin: 5px 5px 5px 0;
+        .account-details {
+            background: #f8faff;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
         }
 
-        .approve-btn {
-            background: #16a34a;
-            color: white;
-        }
-
-        .reject-btn {
-            background: #dc2626;
-            color: white;
-        }
-
-        .admin-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .status {
-            font-weight: bold;
-        }
-
-        .status.pending {
-            color: #d97706;
-        }
-
-        .status.approved {
-            color: #16a34a;
-        }
-
-        .status.rejected {
-            color: #dc2626;
-        }
-
-        #uploadStatus {
-            margin-top: 15px;
-            font-weight: 600;
+        .upload-area {
+            border: 1px dashed #aabbe9;
+            background: #f8faff;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
         }
 
         #grade,
         #subject,
         #csvFile {
+            display: block;
             width: 100%;
             padding: 12px;
-            margin-top: 8px;
+            margin: 9px 0 17px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: white;
         }
 
-        @media (max-width: 768px) {
+        #uploadStatus {
+            margin-top: 15px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        #hiddenStudentsSection {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .hidden-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .hidden-header h2 {
+            margin: 0 0 15px;
+        }
+
+        #hiddenStudentLabel {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .empty-message {
+            padding: 25px;
+            text-align: center;
+            color: var(--muted);
+            background: #f8faff;
+            border-radius: 10px;
+            line-height: 1.6;
+        }
+
+        #questionCounts {
+            line-height: 1.8;
+        }
+
+        .admin-footer {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px 10px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 1050px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 768px) {
             .admin-grid {
                 grid-template-columns: 1fr;
             }
 
+            .container {
+                width: 94%;
+                margin-top: 22px;
+            }
+
+            .admin-card {
+                padding: 18px;
+            }
+
+            .top {
+                padding: 12px 3%;
+            }
+
+            .brand {
+                font-size: 16px;
+            }
+
+            .top nav {
+                gap: 8px;
+            }
+        }
+
+        @media(max-width: 450px) {
             .stats-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-card h3 {
+                font-size: 25px;
+            }
+
+            .stat-card p {
+                font-size: 12px;
+            }
+
+            .admin-btn {
+                padding: 9px 11px;
+                font-size: 12px;
+            }
+
+            .top {
+                flex-wrap: wrap;
             }
         }
     </style>
@@ -143,181 +449,294 @@
 
 <body>
 
-    <header class="top">
+<header class="top">
+    <a href="./index.html" class="brand">
+        📘 LOOMII TECH · Admin
+    </a>
 
-        <a href="index.html" class="brand">
-            📘 LOOMII TECH · Admin
-        </a>
+    <nav>
+        <span id="profileWidget"></span>
 
-        <nav>
-            <span id="profileWidget"></span>
+        <button
+            type="button"
+            onclick="logout()"
+            class="admin-btn reject-btn">
+            Logout
+        </button>
+    </nav>
+</header>
 
-            <button
-                type="button"
-                onclick="logout()"
-                class="admin-btn reject-btn">
-                Logout
-            </button>
-        </nav>
+<main class="container">
 
-    </header>
+    <!-- WELCOME -->
 
-    <main class="container">
+    <section class="welcome">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p>Manage your students, payments and examination questions.</p>
+        </div>
 
-        <h1>Admin Dashboard</h1>
+        <div>
+            <span id="adminDate"></span>
+        </div>
+    </section>
 
-        <p>Manage students, payments and examination questions.</p>
+    <!-- STATISTICS -->
 
-        <!-- DASHBOARD STATISTICS -->
+    <section class="stats-grid" id="stats">
 
-        <section id="stats" class="stats-grid">
-
-            <div class="stat-card">
-                <p>Total Students</p>
-                <h3 id="totalStudents">0</h3>
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>👨‍🎓</span>
+                <span class="stat-icon">👥</span>
             </div>
+            <p>Total Students</p>
+            <h3 id="totalStudents">0</h3>
+        </div>
 
-            <div class="stat-card">
-                <p>Pending Payments</p>
-                <h3 id="pendingPayments">0</h3>
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>💳</span>
+                <span class="stat-icon">⏳</span>
             </div>
+            <p>Pending Payments</p>
+            <h3 id="pendingPayments">0</h3>
+        </div>
 
-            <div class="stat-card">
-                <p>Total Questions</p>
-                <h3 id="totalQuestions">0</h3>
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>📚</span>
+                <span class="stat-icon">📝</span>
             </div>
+            <p>Total Questions</p>
+            <h3 id="totalQuestions">0</h3>
+        </div>
 
-        </section>
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>🗂️</span>
+                <span class="stat-icon">👤</span>
+            </div>
+            <p>Hidden Students</p>
+            <h3 id="hiddenStudentCount">0</h3>
+        </div>
 
-        <div class="admin-grid">
+    </section>
 
-            <!-- PAYMENT VERIFICATION -->
+    <div class="admin-grid">
 
-            <section class="admin-card">
+        <!-- STUDENT MANAGEMENT -->
 
-                <h2>💳 Payment Verification</h2>
+        <section class="admin-card">
 
-                <p>
-                    CBE Account:
-                    <strong>1000640894214</strong>
-                </p>
+            <h2>👨‍🎓 Student Management</h2>
 
-                <p>
-                    Phone:
-                    <strong>0949324128</strong>
-                </p>
+            <p class="section-description">
+                Search, view and manage registered student accounts.
+            </p>
 
-                <p>Review student payment receipts below.</p>
+            <div class="student-toolbar">
 
-                <div id="payments">
-                    Loading payments...
-                </div>
+                <input
+                    type="search"
+                    id="studentSearch"
+                    placeholder="Search by name or email..."
+                    aria-label="Search students">
 
-            </section>
-
-            <!-- STUDENT MANAGEMENT -->
-
-            <section class="admin-card">
-
-                <h2>👨‍🎓 Student Accounts</h2>
-
-                <div id="students">
-                    Loading students...
-                </div>
-
-            </section>
-
-            <!-- QUESTION UPLOAD -->
-
-            <section class="admin-card">
-
-                <h2>📚 Upload Questions</h2>
-
-                <label for="grade">Select Grade</label>
-
-                <select id="grade">
+                <select id="studentGradeFilter" aria-label="Filter students by grade">
+                    <option value="">All Grades</option>
                     <option value="9">Grade 9</option>
                     <option value="10">Grade 10</option>
                     <option value="11">Grade 11</option>
                     <option value="12">Grade 12</option>
                 </select>
 
-                <br><br>
+            </div>
 
-                <label for="subject">Select Subject</label>
+            <div id="students" aria-live="polite">
+                Loading students...
+            </div>
 
-                <!-- admin.js loads subjects and their UUIDs from Supabase -->
+            <!-- HIDDEN STUDENTS -->
 
-                <select id="subject">
-                    <option value="">Loading subjects...</option>
-                </select>
+            <section id="hiddenStudentsSection">
 
-                <br><br>
+                <div class="hidden-header">
+                    <h2>🗃️ Hidden Students</h2>
+                    <span id="hiddenStudentLabel">0 hidden</span>
+                </div>
 
-                <label for="csvFile">Choose CSV File</label>
-
-                <input
-                    type="file"
-                    id="csvFile"
-                    accept=".csv,text/csv"
-                >
-
-                <br><br>
-
-                <button
-                    type="button"
-                    id="uploadBtn"
-                    class="admin-btn approve-btn">
-                    Upload Questions
-                </button>
-
-                <p
-                    id="uploadStatus"
-                    role="status"
-                    aria-live="polite">
+                <p class="section-description">
+                    Students hidden from the active list. You can restore them.
+                    Their Supabase records are preserved.
                 </p>
 
-            </section>
-
-            <!-- QUESTION STATISTICS -->
-
-            <section class="admin-card">
-
-                <h2>📊 Question Bank</h2>
-
-                <div id="questionCounts">
-                    Loading question statistics...
+                <div id="hiddenStudents" aria-live="polite">
+                    Loading hidden students...
                 </div>
 
             </section>
 
-        </div>
+        </section>
 
-    </main>
+        <!-- PAYMENT VERIFICATION -->
 
-    <!-- SUPABASE LIBRARY -->
+        <section class="admin-card">
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+            <h2>💳 Payment Verification</h2>
 
-    <!-- PROJECT CONFIGURATION -->
+            <div class="account-details">
+                <strong>CBE Account:</strong> 1000640894214<br>
+                <strong>Phone:</strong> 0949324128<br>
+                <strong>Registration Fee:</strong> 200 ETB
+            </div>
 
-    <script src="assets/js/config.js"></script>
+            <p class="section-description">
+                Review student receipts and approve or reject payments.
+            </p>
 
-    <!-- COMMON FUNCTIONS -->
+            <div id="payments" aria-live="polite">
+                Loading payments...
+            </div>
 
-    <script src="assets/js/common.js"></script>
+        </section>
 
-    <!-- AUTHENTICATION FUNCTIONS -->
+        <!-- QUESTION UPLOAD -->
 
-    <script src="assets/js/auth.js"></script>
+        <section class="admin-card">
 
-    <!-- ADMIN DASHBOARD AND CSV UPLOAD -->
+            <h2>📚 Upload Questions</h2>
 
-    <script src="assets/js/admin.js"></script>
+            <p class="section-description">
+                Import examination questions using a CSV file.
+            </p>
 
-    <!-- PAYMENT MANAGEMENT -->
+            <label for="grade">Select Grade</label>
 
-    <script src="assets/js/admin-payments.js"></script>
+            <select id="grade">
+                <option value="9">Grade 9</option>
+                <option value="10">Grade 10</option>
+                <option value="11">Grade 11</option>
+                <option value="12">Grade 12</option>
+            </select>
+
+            <label for="subject">Select Subject</label>
+
+            <select id="subject">
+                <option value="">Loading subjects...</option>
+            </select>
+
+            <div class="upload-area">
+
+                <label for="csvFile">
+                    <strong>Choose CSV File</strong>
+                </label>
+
+                <input
+                    type="file"
+                    id="csvFile"
+                    accept=".csv,text/csv">
+
+                <small>
+                    Required columns:
+                    question, option_a, option_b, option_c,
+                    option_d, correct_index, explanation.
+                </small>
+
+            </div>
+
+            <button
+                type="button"
+                id="uploadBtn"
+                class="admin-btn primary-btn">
+                ⬆ Upload Questions
+            </button>
+
+            <p id="uploadStatus" role="status" aria-live="polite"></p>
+
+        </section>
+
+        <!-- QUESTION STATISTICS -->
+
+        <section class="admin-card">
+
+            <h2>📊 Question Bank</h2>
+
+            <p class="section-description">
+                View the number of available examination questions.
+            </p>
+
+            <div id="questionCounts" aria-live="polite">
+                Loading question statistics...
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer class="admin-footer">
+    © 2026 LOOMII TECH · Quiz Academy
+    <br>
+    Admin Management System
+</footer>
+
+<!-- SUPABASE LIBRARY -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- PROJECT JAVASCRIPT FILES -->
+
+<script src="./assets/js/config.js"></script>
+<script src="./assets/js/common.js"></script>
+<script src="./assets/js/auth.js"></script>
+<script src="./assets/js/admin.js"></script>
+<script src="./assets/js/admin-payments.js"></script>
+
+<!-- DASHBOARD DATE -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const dateElement = document.getElementById("adminDate");
+
+        if (dateElement) {
+            dateElement.textContent = new Date().toLocaleDateString(
+                undefined,
+                {
+                    weekday: "long",
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric"
+                }
+            );
+        }
+    });
+</script>
+
+<!-- PWA SERVICE WORKER -->
+
+<script>
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+
+            navigator.serviceWorker.register("./sw.js")
+                .then(function (registration) {
+                    console.log(
+                        "LOOMII TECH service worker registered:",
+                        registration.scope
+                    );
+                })
+                .catch(function (error) {
+                    console.error(
+                        "Service worker registration failed:",
+                        error
+                    );
+                });
+
+        });
+    }
+</script>
 
 </body>
 </html>

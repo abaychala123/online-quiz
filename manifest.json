@@ -3,9 +3,11 @@
   "id": "./",
   "name": "LOOMII TECH - Grades 9-12",
   "short_name": "LOOMII TECH",
+  "description": "Secondary School Quiz Academy for Grades 9-12.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#14213d",
   "icons": [
